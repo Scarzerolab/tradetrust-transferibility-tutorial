@@ -11,7 +11,7 @@ import EndorsementChain from "./endorsementChain";
 
 
 const App: React.FC = () => {
-  const rpc = `https://polygon-amoy.infura.io/v3/${import.meta.env.VITE_INFURA_ID}`;
+  const rpc = `https://rpc.ankr.com/xdc`;
   const [hasAttemptedUpload, setHasAttemptedUpload] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -46,7 +46,7 @@ const App: React.FC = () => {
         const address = await _signer.getAddress();
         setAccount(address);
       } catch (error) {
-        console.error("Error connecting to MetaMask:", error);
+        console.log("Error connecting to MetaMask:", error);
       }
     } else {
       alert(
@@ -68,7 +68,9 @@ const App: React.FC = () => {
 
     try {
       const fileContent = await file.text();
-      const vc = JSON.parse(fileContent);
+      const parsedData = JSON.parse(fileContent);
+      // Handle both wrapped (signedW3CDocument) and unwrapped document formats
+      const vc = parsedData.signedW3CDocument || parsedData;
       const JsonRpcProvider = ethers.version.startsWith('6.') ? (ethers as any).JsonRpcProvider : (ethers as any).providers.JsonRpcProvider
       const _provider = new JsonRpcProvider(rpc);
       if (!_provider) return;
@@ -92,10 +94,11 @@ const App: React.FC = () => {
       setNominee(await contract.nominee());
 
       //fetch endorsement chain
+      const endorseRPC: string = 'http://46.250.244.219:8989'
       const _endorsementChain = await fetchEndorsementChain(
         vc.credentialStatus.tokenRegistry,
         "0x" + vc.credentialStatus.tokenId,
-        _provider as any,
+        endorseRPC as any,
         vc?.id
       );
       console.log("Endorsement Chain", _endorsementChain);
@@ -120,7 +123,9 @@ const App: React.FC = () => {
       signer
     );
 
-    const encryptedRemark = "0x" + encrypt(remarks, encryptionId);
+    const encryptedRemark = remarks.trim() === ""
+      ? "0x"
+      : "0x" + encrypt(remarks, encryptionId);
     console.log("encrypted remark", encryptedRemark);
 
     const isAddress = ethers.version.startsWith('6.') ? (ethers as any).isAddress : (ethers as any).utils.isAddress;
