@@ -94,11 +94,12 @@ const App: React.FC = () => {
       setNominee(await contract.nominee());
 
       //fetch endorsement chain
-      const endorseRPC: string = 'http://46.250.244.219:8989'
+      const endorseRPC = 'https://earpc.xinfin.network/'
+      const _endorseProvider = new JsonRpcProvider(endorseRPC)
       const _endorsementChain = await fetchEndorsementChain(
         vc.credentialStatus.tokenRegistry,
         "0x" + vc.credentialStatus.tokenId,
-        endorseRPC as any,
+        _endorseProvider,
         vc?.id
       );
       console.log("Endorsement Chain", _endorsementChain);
